@@ -311,7 +311,7 @@ export default function SearchModule({ apiKey, searchItems: propsSearchItems, se
                     {/* Content Snippet */}
                     <div style={{ 
                       fontSize: '0.8rem', 
-                      background: 'rgba(255, 255, 255, 0.6)', 
+                      background: 'var(--bg-subcard)', 
                       padding: '0.75rem 1rem', 
                       borderRadius: '8px', 
                       border: '1px dashed var(--border)',
@@ -353,7 +353,8 @@ export default function SearchModule({ apiKey, searchItems: propsSearchItems, se
                     {isXaiExpanded && (
                       <div style={{
                         marginTop: '0.5rem',
-                        background: 'rgba(255, 255, 255, 0.85)',
+                        background: 'var(--bg-subcard)',
+                        color: 'var(--text-main)',
                         border: '1px solid var(--border)',
                         borderRadius: '8px',
                         padding: '0.85rem 1rem',

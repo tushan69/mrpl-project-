@@ -1,11 +1,13 @@
 import React, { useState, useEffect } from 'react';
 import { Wifi, WifiOff, RefreshCw, BookOpen, Download, CheckCircle, Award, AlertCircle, Play, Video, X } from 'lucide-react';
+import CertificateModal from './CertificateModal';
 
 export default function LearnerPortal({ profiles, setProfiles, courses, publishedQuestions, activeTab }) {
   const [activeProfile, setActiveProfile] = useState(null);
   const [isOnline, setIsOnline] = useState(true);
   const [isMobileSimulator, setIsMobileSimulator] = useState(false);
   const [apiLogs, setApiLogs] = useState([]);
+  const [selectedCertData, setSelectedCertData] = useState(null);
 
   const learnerTab = activeTab === 'learner-catalog' ? 'catalog' 
                    : activeTab === 'learner-sync' ? 'sync' 
@@ -92,10 +94,63 @@ export default function LearnerPortal({ profiles, setProfiles, courses, publishe
     }, 1000);
   };
 
+  const saveVideoToLocalSystem = async (course) => {
+    if (!course) return;
+
+    const sanitizeTitle = (course.title || 'video').replace(/[^a-zA-Z0-9_-]/g, '_');
+    const fileName = `${sanitizeTitle}.mp4`;
+    const url = course.videoUrl;
+
+    logApiCall('GET', `/api/v1/video/download?id=${course.id}&file=${encodeURIComponent(fileName)}`, { action: 'save_to_local_system_storage' });
+
+    if (url) {
+      try {
+        const response = await fetch(url);
+        const blob = await response.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = blobUrl;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 10000);
+      } catch (err) {
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = fileName;
+        link.target = '_blank';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      }
+    } else {
+      const content = `MRPL LMS Course: ${course.title}\nDescription: ${course.description}\nTranscript:\n${course.transcript || 'N/A'}`;
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const blobUrl = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = blobUrl;
+      link.download = `${sanitizeTitle}_Course_Material.txt`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 5000);
+    }
+
+    if (!downloadedCourseIds.includes(course.id)) {
+      setDownloadedCourseIds(prev => [...prev, course.id]);
+    }
+  };
+
   const downloadCourse = (courseId) => {
-    if (downloadedCourseIds.includes(courseId)) return;
-    setDownloadedCourseIds(prev => [...prev, courseId]);
-    logApiCall('GET', `/api/v1/download/course?id=${courseId}`, { action: 'cache_offline' });
+    const course = courses.find(c => c.id === courseId);
+    if (course) {
+      saveVideoToLocalSystem(course);
+    } else {
+      if (downloadedCourseIds.includes(courseId)) return;
+      setDownloadedCourseIds(prev => [...prev, courseId]);
+      logApiCall('GET', `/api/v1/download/course?id=${courseId}`, { action: 'cache_offline' });
+    }
   };
 
   const submitQuiz = () => {
@@ -168,10 +223,30 @@ export default function LearnerPortal({ profiles, setProfiles, courses, publishe
     }));
   };
 
+  const getCourseProgress = (courseId) => {
+    if (!activeProfile) return 0;
+    const historyItem = activeProfile.trainingHistory.find(h => h.courseId === courseId);
+    if (!historyItem) return 0;
+    if (historyItem.status === 'completed') return 100;
+
+    const hasOfflineCompleted = offlineCompletedQuizzes.some(q => q.courseId === courseId);
+    if (hasOfflineCompleted) return 90;
+
+    const isDownloaded = downloadedCourseIds.includes(courseId);
+    if (isDownloaded) return 60;
+
+    return 35; // Default enrolled progress state
+  };
+
   const enrolled = activeProfile ? activeProfile.trainingHistory.map(h => {
     const course = courses.find(c => c.id === h.courseId);
     return { ...course, status: h.status, score: h.score };
   }).filter(c => c !== undefined) : [];
+
+  const totalEnrolledCount = enrolled.length;
+  const overallAvgProgress = totalEnrolledCount > 0 
+    ? Math.round(enrolled.reduce((sum, c) => sum + getCourseProgress(c.id), 0) / totalEnrolledCount)
+    : 0;
 
   // Inner rendering function for content to allow easy nesting in Web vs Mobile simulator
   const renderPortalContent = (isMobileView) => {
@@ -197,12 +272,12 @@ export default function LearnerPortal({ profiles, setProfiles, courses, publishe
           {!scoreResult ? (
             <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem' }}>
               {publishedQuestions.map((q, idx) => (
-                <div key={q.id} style={{ background: '#f8fafc', border: '1px solid var(--border)', padding: '1rem', borderRadius: '10px' }}>
+                <div key={q.id} style={{ background: 'var(--bg-subcard)', color: 'var(--text-main)', border: '1px solid var(--border)', padding: '1rem', borderRadius: '10px' }}>
                   <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '0.5rem' }}>
                     <span style={{ fontSize: '0.7rem', color: 'var(--primary)', fontWeight: 600 }}>Question {idx + 1} of {publishedQuestions.length}</span>
                     <span className={`badge badge-${q.difficulty.toLowerCase()}`} style={{ fontSize: '0.65rem' }}>{q.difficulty}</span>
                   </div>
-                  <h4 style={{ fontSize: '0.85rem', fontWeight: 600, marginBottom: '0.75rem', lineHeight: '1.4' }}>{q.questionText}</h4>
+                  <h4 style={{ fontSize: '0.85rem', fontWeight: 600, marginBottom: '0.75rem', lineHeight: '1.4', color: 'var(--text-main)' }}>{q.questionText}</h4>
                   
                   {q.questionType === 'mcq' ? (
                     <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
@@ -219,7 +294,8 @@ export default function LearnerPortal({ profiles, setProfiles, courses, publishe
                             borderRadius: '6px', 
                             border: '1px solid',
                             borderColor: assessmentAnswers[q.id] === opt ? 'var(--primary)' : 'var(--border)',
-                            background: assessmentAnswers[q.id] === opt ? 'var(--primary-light)' : '#ffffff',
+                            background: assessmentAnswers[q.id] === opt ? 'var(--primary-light)' : 'var(--bg-card)',
+                            color: 'var(--text-main)',
                             transition: 'all 0.15s'
                           }}
                         >
@@ -250,7 +326,8 @@ export default function LearnerPortal({ profiles, setProfiles, courses, publishe
                             borderRadius: '6px', 
                             border: '1px solid',
                             borderColor: assessmentAnswers[q.id] === opt ? 'var(--primary)' : 'var(--border)',
-                            background: assessmentAnswers[q.id] === opt ? 'var(--primary-light)' : '#ffffff'
+                            background: assessmentAnswers[q.id] === opt ? 'var(--primary-light)' : 'var(--bg-card)',
+                            color: 'var(--text-main)'
                           }}
                         >
                           <input 
@@ -286,6 +363,19 @@ export default function LearnerPortal({ profiles, setProfiles, courses, publishe
                 </div>
               )}
 
+              {scoreResult.score >= 60 && (
+                <button 
+                  className="btn btn-success" 
+                  onClick={() => {
+                    const c = courses.find(item => item.id === activeAssessment.courseId);
+                    setSelectedCertData({ course: c, learnerName: activeProfile?.name || 'Learner', score: scoreResult.score });
+                  }} 
+                  style={{ padding: '0.55rem 1.25rem', fontSize: '0.8rem', display: 'flex', alignItems: 'center', gap: '0.4rem', marginBottom: '0.85rem', background: '#059669', color: '#ffffff', cursor: 'pointer', border: 'none', borderRadius: '6px', fontWeight: 600 }}
+                >
+                  🎓 View & Print Official Certificate
+                </button>
+              )}
+
               <button className="btn btn-secondary" onClick={() => setActiveAssessment(null)} style={{ padding: '0.5rem 1.5rem', fontSize: '0.8rem' }}>
                 Return to Course List
               </button>
@@ -303,6 +393,7 @@ export default function LearnerPortal({ profiles, setProfiles, courses, publishe
             {courses.map(course => {
               const isEnrolled = enrolled.some(e => e.id === course.id);
               const offlineLocked = !isOnline && !downloadedCourseIds.includes(course.id);
+              const progressVal = getCourseProgress(course.id);
               
               return (
                 <div 
@@ -318,11 +409,31 @@ export default function LearnerPortal({ profiles, setProfiles, courses, publishe
                 >
                   <div>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem' }}>
-                      <span className="badge" style={{ background: 'var(--primary-light)', color: 'var(--primary)', fontWeight: 600, fontSize: '0.65rem' }}>{course.category}</span>
+                      <span className="badge" style={{ background: 'var(--badge-primary-bg)', color: 'var(--badge-primary-text)', fontWeight: 700, fontSize: '0.65rem' }}>{course.category}</span>
                       <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{course.duration}</span>
                     </div>
                     <h3 style={{ fontSize: '1rem', marginBottom: '0.5rem' }}>{course.title}</h3>
                     <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', lineHeight: '1.4' }}>{course.description}</p>
+                    
+                    {isEnrolled && (
+                      <div style={{ marginTop: '0.85rem' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.7rem', marginBottom: '0.25rem' }}>
+                          <span style={{ color: 'var(--text-muted)' }}>Course Progress</span>
+                          <strong style={{ color: progressVal === 100 ? 'var(--secondary)' : 'var(--primary)' }}>{progressVal}%</strong>
+                        </div>
+                        <div style={{ width: '100%', height: '6px', background: '#e2e8f0', borderRadius: '9999px', overflow: 'hidden' }}>
+                          <div 
+                            style={{ 
+                              width: `${progressVal}%`, 
+                              height: '100%', 
+                              background: progressVal === 100 ? 'var(--secondary)' : 'var(--primary)', 
+                              borderRadius: '9999px',
+                              transition: 'width 0.4s ease'
+                            }} 
+                          />
+                        </div>
+                      </div>
+                    )}
                   </div>
 
                   <div style={{ borderTop: '1px solid var(--border)', paddingTop: '0.85rem', marginTop: '1rem', display: 'flex', justifyItems: 'center', justifyContent: 'space-between', alignItems: 'center' }}>
@@ -357,6 +468,30 @@ export default function LearnerPortal({ profiles, setProfiles, courses, publishe
       return (
         <div>
           <h2 style={{ fontSize: isMobileView ? '1.1rem' : '1.25rem', marginBottom: '1rem', fontFamily: 'var(--font-heading)' }}>My Learning Tracks</h2>
+          
+          {enrolled.length > 0 && (
+            <div className="card" style={{ marginBottom: '1.25rem', background: 'linear-gradient(135deg, rgba(0,75,135,0.04) 0%, rgba(5,150,105,0.04) 100%)', border: '1px solid var(--border)', padding: '1rem 1.25rem' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+                  <Award size={18} style={{ color: 'var(--primary)' }} />
+                  <span style={{ fontSize: '0.85rem', fontWeight: 600 }}>Overall Learning Progress</span>
+                </div>
+                <strong style={{ fontSize: '0.9rem', color: 'var(--primary)' }}>{overallAvgProgress}% Completed</strong>
+              </div>
+              <div style={{ width: '100%', height: '8px', background: '#e2e8f0', borderRadius: '9999px', overflow: 'hidden' }}>
+                <div 
+                  style={{ 
+                    width: `${overallAvgProgress}%`, 
+                    height: '100%', 
+                    background: 'linear-gradient(90deg, var(--primary), var(--secondary))', 
+                    borderRadius: '9999px',
+                    transition: 'width 0.4s ease'
+                  }} 
+                />
+              </div>
+            </div>
+          )}
+
           {enrolled.length === 0 ? (
             <div className="card" style={{ textAlign: 'center', color: 'var(--text-muted)', padding: '3rem 1.5rem' }}>
               <BookOpen size={40} style={{ strokeWidth: 1.5, marginBottom: '1rem', color: 'var(--primary)' }} />
@@ -370,6 +505,7 @@ export default function LearnerPortal({ profiles, setProfiles, courses, publishe
                 const isCompleted = course.status === 'completed';
                 const offlineBlocked = !isOnline && !isDownloaded;
                 const isVideo = course.type === 'Video' && course.videoUrl;
+                const progressVal = getCourseProgress(course.id);
 
                 return (
                   <div 
@@ -395,6 +531,26 @@ export default function LearnerPortal({ profiles, setProfiles, courses, publishe
                     </div>
 
                     <div style={{ borderTop: '1px solid var(--border)', paddingTop: '0.85rem', marginTop: '1.25rem' }}>
+                      
+                      {/* Visual Course Progress Bar */}
+                      <div style={{ marginBottom: '0.85rem' }}>
+                        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.35rem', fontSize: '0.75rem' }}>
+                          <span style={{ color: 'var(--text-muted)' }}>Progress</span>
+                          <strong style={{ color: isCompleted ? 'var(--secondary)' : 'var(--primary)' }}>{progressVal}%</strong>
+                        </div>
+                        <div style={{ width: '100%', height: '8px', background: '#e2e8f0', borderRadius: '9999px', overflow: 'hidden' }}>
+                          <div 
+                            style={{ 
+                              width: `${progressVal}%`, 
+                              height: '100%', 
+                              background: isCompleted ? 'var(--secondary)' : 'linear-gradient(90deg, var(--primary), var(--secondary))', 
+                              borderRadius: '9999px',
+                              transition: 'width 0.4s ease'
+                            }} 
+                          />
+                        </div>
+                      </div>
+
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem', fontSize: '0.75rem' }}>
                         <span>
                           Status: <strong style={{ color: isCompleted ? 'var(--secondary)' : 'var(--primary)' }}>{isCompleted ? 'Completed' : 'In Progress'}</strong>
@@ -437,9 +593,13 @@ export default function LearnerPortal({ profiles, setProfiles, courses, publishe
                         )}
 
                         {isCompleted && (
-                          <span style={{ fontSize: '0.7rem', color: 'var(--secondary)', fontWeight: 600, display: 'flex', alignItems: 'center', gap: '0.2rem' }}>
-                            ✓ Passed
-                          </span>
+                          <button 
+                            className="btn btn-success"
+                            onClick={() => setSelectedCertData({ course, learnerName: activeProfile?.name || 'Learner', score: course.score })}
+                            style={{ padding: '0.35rem 0.75rem', fontSize: '0.7rem', display: 'inline-flex', alignItems: 'center', gap: '0.3rem', background: '#059669', color: '#ffffff', border: 'none', borderRadius: '6px', cursor: 'pointer', fontWeight: 600 }}
+                          >
+                            <Award size={12} /> Certificate
+                          </button>
                         )}
                       </div>
                     </div>
@@ -469,7 +629,7 @@ export default function LearnerPortal({ profiles, setProfiles, courses, publishe
               {downloadedCourseIds.map(id => {
                 const c = courses.find(item => item.id === id);
                 return (
-                  <div key={id} style={{ display: 'flex', justifyItems: 'center', justifyContent: 'space-between', padding: '0.5rem 0.75rem', background: '#f8fafc', border: '1px solid var(--border)', borderRadius: '6px', fontSize: '0.75rem' }}>
+                  <div key={id} style={{ display: 'flex', justifyItems: 'center', justifyContent: 'space-between', padding: '0.5rem 0.75rem', background: 'var(--bg-subcard)', color: 'var(--text-main)', border: '1px solid var(--border)', borderRadius: '6px', fontSize: '0.75rem' }}>
                     <span style={{ textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap', maxWidth: '80%' }}>📚 {c?.title}</span>
                     <strong style={{ color: 'var(--secondary)', fontSize: '0.65rem' }}>CACHED</strong>
                   </div>
@@ -622,7 +782,7 @@ export default function LearnerPortal({ profiles, setProfiles, courses, publishe
         </div>
 
         {/* Right Side: Developer Console */}
-        <div className="card" style={{ alignSelf: 'stretch', display: 'flex', flexDirection: 'column', background: 'rgba(255, 255, 255, 0.85)' }}>
+        <div className="card" style={{ alignSelf: 'stretch', display: 'flex', flexDirection: 'column', background: 'var(--bg-card)' }}>
           <h2 style={{ fontSize: '1.4rem', marginBottom: '0.5rem', fontFamily: 'var(--font-heading)' }}>
             📱 M5 Mobile Application Portal (Simulator)
           </h2>
@@ -669,7 +829,7 @@ export default function LearnerPortal({ profiles, setProfiles, courses, publishe
     <div className="module-view">
       
       {/* Header Profile Info & Simulator Toggle */}
-      <div className="card" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1.5rem', marginBottom: '2rem', background: 'linear-gradient(135deg, #ffffff 0%, #f0f4f8 100%)', borderColor: '#cbd5e1' }}>
+      <div className="card" style={{ display: 'flex', flexWrap: 'wrap', justifyContent: 'space-between', alignItems: 'center', gap: '1.5rem', marginBottom: '2rem', background: 'var(--bg-card)', borderColor: 'var(--border)' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '1.25rem' }}>
           {activeProfile && (
             <>
@@ -735,9 +895,18 @@ export default function LearnerPortal({ profiles, setProfiles, courses, publishe
               <Video size={20} style={{ color: 'var(--secondary)' }} />
               <h3 style={{ fontSize: '1.2rem', fontFamily: 'var(--font-heading)' }}>{playingVideoCourse.title}</h3>
             </div>
-            <button className="btn btn-secondary" onClick={() => setPlayingVideoCourse(null)} style={{ padding: '0.3rem 0.6rem' }}>
-              <X size={14} /> Close Player
-            </button>
+            <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center' }}>
+              <button 
+                className="btn btn-secondary" 
+                onClick={() => saveVideoToLocalSystem(playingVideoCourse)}
+                style={{ padding: '0.35rem 0.75rem', fontSize: '0.75rem', display: 'flex', alignItems: 'center', gap: '0.3rem' }}
+              >
+                <Download size={13} /> Save Video to Device (.mp4)
+              </button>
+              <button className="btn btn-secondary" onClick={() => setPlayingVideoCourse(null)} style={{ padding: '0.3rem 0.6rem' }}>
+                <X size={14} /> Close Player
+              </button>
+            </div>
           </div>
 
           <div style={{ borderRadius: '12px', overflow: 'hidden', background: '#002240', marginBottom: '1rem' }}>
@@ -754,7 +923,7 @@ export default function LearnerPortal({ profiles, setProfiles, courses, publishe
           </p>
 
           {playingVideoCourse.transcript && (
-            <div style={{ background: '#f8fafc', padding: '1rem', borderRadius: '8px', borderLeft: '3px solid var(--secondary)' }}>
+            <div style={{ background: 'var(--bg-subcard)', padding: '1rem', borderRadius: '8px', borderLeft: '3px solid var(--secondary)', color: 'var(--text-main)' }}>
               <strong style={{ fontSize: '0.8rem', textTransform: 'uppercase', color: 'var(--secondary)', display: 'block', marginBottom: '0.25rem' }}>Video Speech Transcript</strong>
               <p style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>{playingVideoCourse.transcript}</p>
             </div>
@@ -764,6 +933,16 @@ export default function LearnerPortal({ profiles, setProfiles, courses, publishe
 
       {/* Render Main Selected Portal Section */}
       {renderPortalContent(false)}
+
+      {/* Official Course Completion Certificate Modal */}
+      {selectedCertData && (
+        <CertificateModal
+          course={selectedCertData.course}
+          learnerName={selectedCertData.learnerName}
+          score={selectedCertData.score}
+          onClose={() => setSelectedCertData(null)}
+        />
+      )}
 
     </div>
   );

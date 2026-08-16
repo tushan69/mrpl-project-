@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
-import { Brain, Sparkles, Check, X, Edit3, Trash2, ArrowRight } from 'lucide-react';
+import { Brain, Sparkles, Check, X, Edit3 } from 'lucide-react';
 import { generateGeminiQuestions } from '../utils/geminiApi';
 
 export default function QuestionGenModule({ apiKey, publishedQuestions, setPublishedQuestions }) {
   const [inputText, setInputText] = useState(
     `Git is a distributed version control system. When developers make changes to files, they record those changes in a 'commit'. Unlike centralized version control, every developer has a full copy of the repository on their local machine. One key operation is git rebase, which allows rewriting commit history. This can be used to squash minor commits together to make a clean history before merging a pull request to main.`
   );
+  const [questionCount, setQuestionCount] = useState(10);
   const [isGenerating, setIsGenerating] = useState(false);
   const [pendingQuestions, setPendingQuestions] = useState([]);
   const [editingId, setEditingId] = useState(null);
@@ -16,7 +17,7 @@ export default function QuestionGenModule({ apiKey, publishedQuestions, setPubli
     
     setIsGenerating(true);
     try {
-      const generated = await generateGeminiQuestions(apiKey, inputText);
+      const generated = await generateGeminiQuestions(apiKey, inputText, questionCount);
       setPendingQuestions(generated);
     } catch (err) {
       console.error(err);
@@ -28,6 +29,16 @@ export default function QuestionGenModule({ apiKey, publishedQuestions, setPubli
   const handleApprove = (question) => {
     setPublishedQuestions(prev => [...prev, { ...question, id: `q-pub-${Date.now()}-${Math.random()}` }]);
     setPendingQuestions(prev => prev.filter(q => q.id !== question.id));
+  };
+
+  const handleApproveAll = () => {
+    if (pendingQuestions.length === 0) return;
+    const newPublished = pendingQuestions.map(q => ({
+      ...q,
+      id: `q-pub-${Date.now()}-${Math.random()}-${Math.random()}`
+    }));
+    setPublishedQuestions(prev => [...prev, ...newPublished]);
+    setPendingQuestions([]);
   };
 
   const handleReject = (id) => {
@@ -68,7 +79,7 @@ export default function QuestionGenModule({ apiKey, publishedQuestions, setPubli
               <label>PASTE HANDOUT / TRAINING TEXT</label>
               <textarea
                 className="form-control"
-                rows={8}
+                rows={7}
                 value={inputText}
                 onChange={(e) => setInputText(e.target.value)}
                 placeholder="Paste content here to generate assessments..."
@@ -76,12 +87,29 @@ export default function QuestionGenModule({ apiKey, publishedQuestions, setPubli
               />
             </div>
 
-            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.5rem' }}>
+            <div className="form-group" style={{ marginBottom: '1.25rem' }}>
+              <label>QUESTION BATCH SIZE (NUMBER OF QUESTIONS TO GENERATE)</label>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '0.5rem' }}>
+                {[5, 10, 15, 20].map(cnt => (
+                  <button
+                    key={cnt}
+                    type="button"
+                    className={`btn ${questionCount === cnt ? 'btn-primary' : 'btn-secondary'}`}
+                    onClick={() => setQuestionCount(cnt)}
+                    style={{ padding: '0.45rem', fontSize: '0.8rem', justifyContent: 'center', fontWeight: 700 }}
+                  >
+                    {cnt} Questions
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '1.25rem' }}>
               <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                Target Ratio: <strong style={{ color: 'var(--text-main)' }}>30% Easy, 40% Medium, 30% Hard</strong>
+                Target Ratio: <strong style={{ color: 'var(--text-main)' }}>30% Easy, 40% Med, 30% Hard</strong>
               </div>
               <div style={{ fontSize: '0.8rem', color: 'var(--text-muted)' }}>
-                Bloom's Levels: <strong style={{ color: 'var(--text-main)' }}>Auto-classified</strong>
+                Bloom's Taxonomy: <strong style={{ color: 'var(--text-main)' }}>Auto-classified</strong>
               </div>
             </div>
 
@@ -93,17 +121,17 @@ export default function QuestionGenModule({ apiKey, publishedQuestions, setPubli
             >
               {isGenerating ? (
                 <>
-                  <Sparkles size={16} className="animate-spin" /> Generating Questions...
+                  <Sparkles size={16} className="animate-spin" /> Generating {questionCount} Questions...
                 </>
               ) : (
                 <>
-                  <Sparkles size={16} /> Generate Assessment Questions
+                  <Sparkles size={16} /> Generate {questionCount} Assessment Questions at Once
                 </>
               )}
             </button>
           </div>
 
-          <div className="card" style={{ background: '#f8fafc' }}>
+          <div className="card" style={{ background: 'var(--bg-card)' }}>
             <h3 style={{ fontSize: '1rem', marginBottom: '0.75rem' }}>Live Published Bank ({publishedQuestions.length})</h3>
             {publishedQuestions.length === 0 ? (
               <div style={{ fontSize: '0.85rem', color: 'var(--text-muted)' }}>
@@ -112,7 +140,7 @@ export default function QuestionGenModule({ apiKey, publishedQuestions, setPubli
             ) : (
               <div style={{ maxHeight: '200px', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                 {publishedQuestions.map((q, idx) => (
-                  <div key={idx} style={{ padding: '0.5rem 0.75rem', background: '#ffffff', borderRadius: '6px', border: '1px solid var(--border)', fontSize: '0.75rem', display: 'flex', justifyItems: 'center', justifyContent: 'space-between' }}>
+                  <div key={idx} style={{ padding: '0.5rem 0.75rem', background: 'var(--bg-subcard)', color: 'var(--text-main)', borderRadius: '6px', border: '1px solid var(--border)', fontSize: '0.75rem', display: 'flex', justifyItems: 'center', justifyContent: 'space-between' }}>
                     <div style={{ textOverflow: 'ellipsis', overflow: 'hidden', whiteSpace: 'nowrap', maxWidth: '280px' }}>
                       {q.questionText}
                     </div>
@@ -126,9 +154,20 @@ export default function QuestionGenModule({ apiKey, publishedQuestions, setPubli
 
         {/* Right Side */}
         <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem' }}>
-          <h2 style={{ fontSize: '1.25rem', fontFamily: 'var(--font-heading)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-            <span>📝</span> Curator Review Board ({pendingQuestions.length} Pending)
-          </h2>
+          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+            <h2 style={{ fontSize: '1.25rem', fontFamily: 'var(--font-heading)', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
+              <span>📝</span> Curator Review Board ({pendingQuestions.length} Pending)
+            </h2>
+            {pendingQuestions.length > 0 && (
+              <button 
+                className="btn btn-primary"
+                onClick={handleApproveAll}
+                style={{ padding: '0.4rem 0.85rem', fontSize: '0.78rem', display: 'flex', alignItems: 'center', gap: '0.35rem' }}
+              >
+                <Check size={14} /> Approve All ({pendingQuestions.length})
+              </button>
+            )}
+          </div>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '1rem', maxHeight: '600px', overflowY: 'auto', paddingRight: '0.5rem' }}>
             {pendingQuestions.length === 0 ? (
@@ -148,7 +187,7 @@ export default function QuestionGenModule({ apiKey, publishedQuestions, setPubli
                     <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
                       <span className={`badge badge-${q.difficulty.toLowerCase()}`}>{q.difficulty}</span>
                       <span className={`badge badge-${q.bloomsLevel.toLowerCase()}`}>{q.bloomsLevel}</span>
-                      <span className="badge" style={{ background: '#f1f5f9', color: 'var(--text-muted)' }}>
+                      <span className="badge" style={{ background: 'var(--primary-light)', color: 'var(--primary)' }}>
                         {q.questionType.toUpperCase()}
                       </span>
                     </div>
@@ -208,8 +247,8 @@ export default function QuestionGenModule({ apiKey, publishedQuestions, setPubli
                           </ul>
                         )}
 
-                        <div style={{ fontSize: '0.8rem', background: '#f8fafc', padding: '0.5rem 0.75rem', borderRadius: '6px', borderLeft: '3px solid var(--secondary)' }}>
-                          <strong>Answer Key:</strong> {q.correctAnswer}
+                        <div style={{ fontSize: '0.8rem', background: 'var(--bg-subcard)', color: 'var(--text-main)', padding: '0.5rem 0.75rem', borderRadius: '6px', borderLeft: '3px solid var(--secondary)' }}>
+                          <strong style={{ color: 'var(--primary)' }}>Answer Key:</strong> {q.correctAnswer}
                           <div style={{ fontSize: '0.7rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>
                             <em>Explanation:</em> {q.explanation}
                           </div>

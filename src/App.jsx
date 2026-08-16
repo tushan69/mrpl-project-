@@ -79,6 +79,94 @@ export default function App() {
       difficulty: "Easy",
       bloomsLevel: "Remember",
       courseId: "scorm-security-101"
+    },
+    {
+      id: 'q-seed-3',
+      questionText: "Interactive rebase ('git rebase -i') allows developers to edit, reword, drop, or squash past commits.",
+      questionType: "tf",
+      options: ["True", "False"],
+      correctAnswer: "True",
+      explanation: "Interactive rebase gives complete control over commit history prior to merging.",
+      difficulty: "Medium",
+      bloomsLevel: "Apply",
+      courseId: "git-advanced"
+    },
+    {
+      id: 'q-seed-4',
+      questionText: "What is the primary risk of using 'git push --force' on shared repository branches?",
+      questionType: "mcq",
+      options: ["It deletes local branches.", "It overwrites shared remote commits, losing un-synced work.", "It forces a full database re-index.", "It resets user credentials."],
+      correctAnswer: "It overwrites shared remote commits, losing un-synced work.",
+      explanation: "Force pushing overwrites remote commits without checking for coworkers' pushes.",
+      difficulty: "Hard",
+      bloomsLevel: "Analyze",
+      courseId: "git-advanced"
+    },
+    {
+      id: 'q-seed-5',
+      questionText: "Which security model operates under the core principle 'Never Trust, Always Verify' across network boundaries?",
+      questionType: "mcq",
+      options: ["Zero-Trust Architecture", "Perimeter Security", "Demilitarized Zone (DMZ)", "Stateless Firewalling"],
+      correctAnswer: "Zero-Trust Architecture",
+      explanation: "Zero-Trust requires explicit verification for every access request regardless of location.",
+      difficulty: "Medium",
+      bloomsLevel: "Understand",
+      courseId: "scorm-security-101"
+    },
+    {
+      id: 'q-seed-6',
+      questionText: "Under GDPR and DPDP regulations, personal data should be retained indefinitely without user consent.",
+      questionType: "tf",
+      options: ["True", "False"],
+      correctAnswer: "False",
+      explanation: "Data protection laws mandate storage limitation and purpose specification.",
+      difficulty: "Easy",
+      bloomsLevel: "Remember",
+      courseId: "data-privacy"
+    },
+    {
+      id: 'q-seed-7',
+      questionText: "In Agile Scrum, what is the maximum recommended duration for the Daily Standup synchronization event?",
+      questionType: "mcq",
+      options: ["15 Minutes", "30 Minutes", "45 Minutes", "1 Hour"],
+      correctAnswer: "15 Minutes",
+      explanation: "The Daily Standup is a timeboxed 15-minute event to align progress toward the Sprint Goal.",
+      difficulty: "Easy",
+      bloomsLevel: "Remember",
+      courseId: "project-management"
+    },
+    {
+      id: 'q-seed-8',
+      questionText: "Explain how encryption keys are managed in a public key cryptography pair (Asymmetric Encryption).",
+      questionType: "short",
+      options: [],
+      correctAnswer: "Public keys encrypt data open to anyone, while private keys decrypt data securely held by the owner.",
+      explanation: "Asymmetric encryption uses mathematically linked key pairs for secure data transmission.",
+      difficulty: "Hard",
+      bloomsLevel: "Evaluate",
+      courseId: "scorm-security-101"
+    },
+    {
+      id: 'q-seed-9',
+      questionText: "What git command creates a local stash of uncommitted workspace modifications?",
+      questionType: "mcq",
+      options: ["git stash", "git save", "git reset", "git lock"],
+      correctAnswer: "git stash",
+      explanation: "git stash shelves local uncommitted changes for later re-application.",
+      difficulty: "Easy",
+      bloomsLevel: "Apply",
+      courseId: "git-advanced"
+    },
+    {
+      id: 'q-seed-10',
+      questionText: "A Sprint Retrospective is conducted at the start of a sprint to select user stories from the backlog.",
+      questionType: "tf",
+      options: ["True", "False"],
+      correctAnswer: "False",
+      explanation: "Sprint Planning happens at the start; the Retrospective happens at the end to inspect team process.",
+      difficulty: "Medium",
+      bloomsLevel: "Understand",
+      courseId: "project-management"
     }
   ]);
   

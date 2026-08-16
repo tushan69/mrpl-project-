@@ -230,12 +230,12 @@ export default function DatabaseVisualizer({ courses, profiles, publishedQuestio
                       justifyContent: 'space-between',
                       padding: '0.75rem 1rem',
                       border: '1px solid',
-                      borderColor: activeTable === tbl.id ? 'var(--primary)' : 'var(--border)',
-                      background: activeTable === tbl.id ? 'var(--primary-light)' : 'rgba(255,255,255,0.4)',
+                      borderColor: activeTable === tbl.id ? 'var(--border-focus)' : 'var(--border)',
+                      background: activeTable === tbl.id ? 'var(--primary-light)' : 'var(--bg-subcard)',
                       borderRadius: '8px',
-                      fontWeight: 600,
+                      fontWeight: 700,
                       fontSize: '0.82rem',
-                      color: activeTable === tbl.id ? 'var(--primary)' : 'var(--text-main)',
+                      color: activeTable === tbl.id ? 'var(--border-focus)' : 'var(--text-main)',
                       cursor: 'pointer',
                       width: '100%',
                       transition: 'all 0.15s'
@@ -245,7 +245,7 @@ export default function DatabaseVisualizer({ courses, profiles, publishedQuestio
                       <Table size={14} /> {tbl.label}
                     </span>
                     <span className="badge" style={{ 
-                      background: activeTable === tbl.id ? 'var(--primary)' : 'var(--border)', 
+                      background: activeTable === tbl.id ? 'var(--border-focus)' : 'var(--border)', 
                       color: activeTable === tbl.id ? '#ffffff' : 'var(--text-muted)',
                       fontSize: '0.68rem',
                       padding: '0.1rem 0.45rem'
@@ -306,7 +306,7 @@ export default function DatabaseVisualizer({ courses, profiles, publishedQuestio
               <div style={{ overflowX: 'auto', border: '1px solid var(--border)', borderRadius: '8px' }}>
                 <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.8rem' }}>
                   <thead>
-                    <tr style={{ background: 'rgba(0,0,0,0.02)', borderBottom: '1px solid var(--border)', color: 'var(--text-muted)' }}>
+                    <tr style={{ background: 'var(--bg-table-header)', borderBottom: '1px solid var(--border)', color: 'var(--text-table-header)' }}>
                       {schema.columns.map(col => (
                         <th key={col} style={{ padding: '0.75rem 1rem', fontFamily: 'monospace', fontWeight: 700 }}>
                           {col === schema.primaryKey ? <span style={{ color: 'var(--accent)' }}>🔑 {col}</span> : col}

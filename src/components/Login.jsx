@@ -190,8 +190,9 @@ export default function Login({ profiles, onLoginSuccess }) {
               onChange={(e) => setUsername(e.target.value)}
               required
               style={{
-                background: 'rgba(255, 255, 255, 0.75)',
-                borderColor: 'rgba(122, 77, 43, 0.25)'
+                background: 'rgba(255, 255, 255, 0.85)',
+                borderColor: 'rgba(122, 77, 43, 0.25)',
+                color: '#0f2942'
               }}
             />
           </div>
@@ -205,8 +206,9 @@ export default function Login({ profiles, onLoginSuccess }) {
               onChange={(e) => setPassword(e.target.value)}
               required
               style={{
-                background: 'rgba(255, 255, 255, 0.75)',
-                borderColor: 'rgba(122, 77, 43, 0.25)'
+                background: 'rgba(255, 255, 255, 0.85)',
+                borderColor: 'rgba(122, 77, 43, 0.25)',
+                color: '#0f2942'
               }}
             />
           </div>
@@ -242,20 +244,20 @@ export default function Login({ profiles, onLoginSuccess }) {
                 type="button"
                 className="btn btn-secondary"
                 onClick={() => handleQuickDemo('admin', adminUser)}
-                style={{ fontSize: '0.75rem', padding: '0.45rem', justifyContent: 'space-between', background: 'rgba(255,255,255,0.7)', borderColor: 'rgba(122, 77, 43, 0.2)' }}
+                style={{ fontSize: '0.75rem', padding: '0.45rem', justifyContent: 'space-between', background: 'rgba(255,255,255,0.85)', borderColor: 'rgba(122, 77, 43, 0.25)', color: '#0f2942' }}
               >
-                <span>🔑 Admin</span>
-                <span style={{ color: '#5c3a21', fontFamily: 'monospace', fontSize: '0.65rem' }}>admin/admin123</span>
+                <span style={{ color: '#0f2942', fontWeight: 600 }}>🔑 Admin</span>
+                <span style={{ color: '#5c3a21', fontFamily: 'monospace', fontSize: '0.65rem', fontWeight: 600 }}>admin/admin123</span>
               </button>
               
               <button
                 type="button"
                 className="btn btn-secondary"
                 onClick={() => handleQuickDemo('curator', curatorUser)}
-                style={{ fontSize: '0.75rem', padding: '0.45rem', justifyContent: 'space-between', background: 'rgba(255,255,255,0.7)', borderColor: 'rgba(122, 77, 43, 0.2)' }}
+                style={{ fontSize: '0.75rem', padding: '0.45rem', justifyContent: 'space-between', background: 'rgba(255,255,255,0.85)', borderColor: 'rgba(122, 77, 43, 0.25)', color: '#0f2942' }}
               >
-                <span>🔑 Curator</span>
-                <span style={{ color: '#5c3a21', fontFamily: 'monospace', fontSize: '0.65rem' }}>curator/curator123</span>
+                <span style={{ color: '#0f2942', fontWeight: 600 }}>🔑 Curator</span>
+                <span style={{ color: '#5c3a21', fontFamily: 'monospace', fontSize: '0.65rem', fontWeight: 600 }}>curator/curator123</span>
               </button>
             </div>
             
@@ -265,10 +267,10 @@ export default function Login({ profiles, onLoginSuccess }) {
                 type="button"
                 className="btn btn-secondary"
                 onClick={() => handleQuickDemo('learner', profile)}
-                style={{ fontSize: '0.75rem', padding: '0.45rem', justifyContent: 'space-between', background: 'rgba(255,255,255,0.7)', borderColor: 'rgba(122, 77, 43, 0.2)' }}
+                style={{ fontSize: '0.75rem', padding: '0.45rem', justifyContent: 'space-between', background: 'rgba(255,255,255,0.85)', borderColor: 'rgba(122, 77, 43, 0.25)', color: '#0f2942' }}
               >
-                <span>👤 Learner ({profile.name})</span>
-                <span style={{ color: '#5c3a21', fontFamily: 'monospace' }}>{profile.username} / password</span>
+                <span style={{ color: '#0f2942', fontWeight: 600 }}>👤 Learner ({profile.name})</span>
+                <span style={{ color: '#5c3a21', fontFamily: 'monospace', fontSize: '0.65rem', fontWeight: 600 }}>{profile.username} / password</span>
               </button>
             ))}
           </div>

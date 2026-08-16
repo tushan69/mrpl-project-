@@ -217,7 +217,7 @@ export default function LearnerManagement({ profiles, setProfiles }) {
       <div className="card" style={{ padding: 0, overflow: 'hidden' }}>
         <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.85rem' }}>
           <thead>
-            <tr style={{ background: '#f8fafc', borderBottom: '1px solid var(--border)', color: '#475569' }}>
+            <tr style={{ background: 'var(--bg-table-header)', borderBottom: '1px solid var(--border)', color: 'var(--text-table-header)' }}>
               <th style={{ padding: '1rem 1.25rem' }}>Learner</th>
               <th style={{ padding: '1rem 1.25rem' }}>Username</th>
               <th style={{ padding: '1rem 1.25rem' }}>Role & Dept</th>
@@ -238,14 +238,14 @@ export default function LearnerManagement({ profiles, setProfiles }) {
                     <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>ID: {profile.id}</span>
                   </div>
                 </td>
-                <td style={{ padding: '1rem 1.25rem', fontFamily: 'monospace', color: 'var(--primary)' }}>
+                <td style={{ padding: '1rem 1.25rem', fontFamily: 'monospace', color: 'var(--border-focus)', fontWeight: 600 }}>
                   {profile.username}
                 </td>
-                <td style={{ padding: '1rem 1.25rem' }}>
-                  <strong>{profile.role}</strong>
+                <td style={{ padding: '1rem 1.25rem', color: 'var(--text-main)' }}>
+                  <strong style={{ color: 'var(--text-main)' }}>{profile.role}</strong>
                   <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{profile.department}</div>
                 </td>
-                <td style={{ padding: '1rem 1.25rem', fontFamily: 'monospace' }}>
+                <td style={{ padding: '1rem 1.25rem', fontFamily: 'monospace', color: 'var(--text-main)' }}>
                   {profile.password}
                 </td>
                 <td style={{ padding: '1rem 1.25rem' }}>

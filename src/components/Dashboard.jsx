@@ -1,7 +1,7 @@
 import React from 'react';
-import { BookOpen, CheckCircle, Search, Layers, RefreshCw } from 'lucide-react';
+import { BookOpen, CheckCircle, Layers, RefreshCw } from 'lucide-react';
 
-export default function Dashboard({ courses, profiles, searchItems, publishedQuestions, scormLogsCount }) {
+export default function Dashboard({ courses, profiles, publishedQuestions, scormLogsCount }) {
   const completedCourses = profiles.reduce((acc, profile) => {
     return acc + profile.trainingHistory.filter(h => h.status === 'completed').length;
   }, 0);

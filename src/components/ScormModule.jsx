@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { Download, Upload, Play, Terminal, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { Download, Upload, Play, Terminal, CheckCircle2, AlertTriangle, Printer } from 'lucide-react';
 import JSZip from 'jszip';
 import { ScormRuntime } from '../utils/scormRuntime';
 
@@ -18,6 +18,31 @@ export default function ScormModule({ courses, setCourses, addScormLog }) {
       setSelectedCourse(courses[0]);
     }
   }, [courses, selectedCourse]);
+
+  const exportScormAuditCSV = () => {
+    if (scormLogs.length === 0) {
+      alert("No SCORM runtime logs available to export yet. Please launch the course and trigger API calls first.");
+      return;
+    }
+
+    const headers = ["Timestamp", "Action", "CMI Key", "Value", "Status"];
+    const rows = scormLogs.map(l => [
+      `"${l.timestamp}"`,
+      `"${l.action}"`,
+      `"${l.key || ''}"`,
+      `"${(l.value || '').replace(/"/g, '""')}"`,
+      `"${l.status || 'true'}"`
+    ]);
+
+    const csvContent = "data:text/csv;charset=utf-8," + [headers.join(","), ...rows.map(e => e.join(","))].join("\n");
+    const encodedUri = encodeURI(csvContent);
+    const link = document.createElement("a");
+    link.setAttribute("href", encodedUri);
+    link.setAttribute("download", `SCORM_Audit_Telemetry_${selectedCourse?.id || 'Log'}_${Date.now()}.csv`);
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
 
   useEffect(() => {
     if (isPlaying && selectedCourse) {
@@ -387,12 +412,13 @@ export default function ScormModule({ courses, setCourses, addScormLog }) {
                     borderRadius: '10px',
                     border: '1px solid',
                     borderColor: selectedCourse?.id === course.id ? 'var(--primary)' : 'var(--border)',
-                    background: selectedCourse?.id === course.id ? 'var(--primary-light)' : '#f8fafc',
+                    background: selectedCourse?.id === course.id ? 'var(--primary-light)' : 'var(--bg-subcard)',
+                    color: 'var(--text-main)',
                     cursor: 'pointer',
                     transition: 'all 0.2s'
                   }}
                 >
-                  <strong style={{ fontSize: '0.9rem', display: 'block' }}>{course.title}</strong>
+                  <strong style={{ fontSize: '0.9rem', display: 'block', color: 'var(--text-main)' }}>{course.title}</strong>
                   <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>
                     Type: {course.type} • {course.duration}
                   </span>
@@ -402,7 +428,7 @@ export default function ScormModule({ courses, setCourses, addScormLog }) {
           </div>
 
           {isPlaying && (
-            <div className="card" style={{ background: '#f8fafc' }}>
+            <div className="card" style={{ background: 'var(--bg-card)' }}>
               <h3 style={{ fontSize: '1.1rem', marginBottom: '1rem' }}>LMS CMI Variables</h3>
               <div style={{ fontSize: '0.8rem', display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                 <div style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -463,9 +489,28 @@ export default function ScormModule({ courses, setCourses, addScormLog }) {
                   </div>
                   
                   <div style={{ display: 'flex', flexDirection: 'column' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', marginBottom: '0.5rem', color: 'var(--text-muted)' }}>
-                      <Terminal size={14} />
-                      <span style={{ fontSize: '0.8rem', fontWeight: 600 }}>SCORM API Activity Logs</span>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.5rem' }}>
+                      <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', color: 'var(--text-muted)' }}>
+                        <Terminal size={14} />
+                        <span style={{ fontSize: '0.8rem', fontWeight: 600 }}>SCORM API Activity Logs</span>
+                      </div>
+                      
+                      <div style={{ display: 'flex', gap: '0.35rem' }}>
+                        <button 
+                          className="btn btn-secondary" 
+                          onClick={exportScormAuditCSV}
+                          style={{ padding: '0.2rem 0.5rem', fontSize: '0.65rem', display: 'flex', alignItems: 'center', gap: '0.25rem' }}
+                        >
+                          <Download size={10} /> Export CSV
+                        </button>
+                        <button 
+                          className="btn btn-secondary" 
+                          onClick={() => window.print()}
+                          style={{ padding: '0.2rem 0.5rem', fontSize: '0.65rem', display: 'flex', alignItems: 'center', gap: '0.25rem' }}
+                        >
+                          <Printer size={10} /> Print PDF Audit
+                        </button>
+                      </div>
                     </div>
                     <div className="scorm-logs-panel">
                       {scormLogs.length === 0 ? (

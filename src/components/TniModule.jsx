@@ -102,7 +102,8 @@ export default function TniModule({ profiles, setProfiles, courses }) {
                     borderRadius: '12px',
                     border: '1px solid',
                     borderColor: selectedProfileId === p.id ? 'var(--primary)' : 'var(--border)',
-                    background: selectedProfileId === p.id ? 'var(--primary-light)' : '#f8fafc',
+                    background: selectedProfileId === p.id ? 'var(--primary-light)' : 'var(--bg-subcard)',
+                    color: 'var(--text-main)',
                     cursor: 'pointer',
                     transition: 'all 0.2s'
                   }}
@@ -111,7 +112,7 @@ export default function TniModule({ profiles, setProfiles, courses }) {
                     {p.name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase()}
                   </div>
                   <div>
-                    <strong style={{ fontSize: '0.9rem', display: 'block' }}>{p.name}</strong>
+                    <strong style={{ fontSize: '0.9rem', display: 'block', color: 'var(--text-main)' }}>{p.name}</strong>
                     <span style={{ fontSize: '0.75rem', color: 'var(--text-muted)' }}>{p.role} • {p.department}</span>
                   </div>
                 </div>
@@ -120,7 +121,7 @@ export default function TniModule({ profiles, setProfiles, courses }) {
           </div>
 
           {activeProfile && (
-            <div className="card" style={{ background: '#f8fafc' }}>
+            <div className="card" style={{ background: 'var(--bg-card)' }}>
               <h3 style={{ fontSize: '1.1rem', marginBottom: '1rem' }}>Completed Training ({activeProfile.trainingHistory.filter(h => h.status === 'completed').length})</h3>
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem' }}>
                 {activeProfile.trainingHistory.length === 0 ? (
@@ -129,7 +130,7 @@ export default function TniModule({ profiles, setProfiles, courses }) {
                   activeProfile.trainingHistory.map((history, idx) => {
                     const course = courses.find(c => c.id === history.courseId);
                     return (
-                      <div key={idx} style={{ padding: '0.5rem', background: '#ffffff', border: '1px solid var(--border)', borderRadius: '6px', fontSize: '0.75rem', display: 'flex', justifyContent: 'space-between' }}>
+                      <div key={idx} style={{ padding: '0.5rem', background: 'var(--bg-subcard)', color: 'var(--text-main)', border: '1px solid var(--border)', borderRadius: '6px', fontSize: '0.75rem', display: 'flex', justifyContent: 'space-between' }}>
                         <span>{course?.title || history.courseId}</span>
                         <strong style={{ color: 'var(--secondary)' }}>Score: {history.score}%</strong>
                       </div>
@@ -159,8 +160,8 @@ export default function TniModule({ profiles, setProfiles, courses }) {
                     return (
                       <div key={idx}>
                         <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '0.85rem' }}>
-                          <span>{skill}</span>
-                          <span style={{ fontWeight: 600 }}>
+                          <span style={{ color: 'var(--text-main)', fontWeight: 600 }}>{skill}</span>
+                          <span style={{ fontWeight: 600, color: 'var(--text-main)' }}>
                             {actual} / <span style={{ color: 'var(--text-muted)' }}>{required} Req</span>
                             {hasGap && <span style={{ color: 'var(--accent)', marginLeft: '0.5rem' }}>(Gap: -{required - actual})</span>}
                           </span>
@@ -208,7 +209,7 @@ export default function TniModule({ profiles, setProfiles, courses }) {
                             key={idx}
                             style={{
                               padding: '1rem',
-                              background: '#f8fafc',
+                              background: 'var(--bg-subcard)',
                               border: '1px solid var(--border)',
                               borderRadius: '10px',
                               display: 'flex',

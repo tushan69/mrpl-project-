@@ -221,7 +221,7 @@ export default function VideoUploadModule({ courses, setCourses, searchItems, se
                   style={{ width: '100%', maxHeight: '320px', display: 'block' }} 
                 />
                 {videoTitle && (
-                  <div style={{ padding: '1rem', background: '#ffffff', color: '#0f2942' }}>
+                  <div style={{ padding: '1rem', background: 'var(--bg-card)', color: 'var(--text-main)' }}>
                     <h4 style={{ fontSize: '1rem', fontWeight: 600 }}>{videoTitle}</h4>
                     <p style={{ fontSize: '0.8rem', color: 'var(--text-muted)', marginTop: '0.25rem' }}>{videoDescription}</p>
                   </div>
@@ -236,15 +236,15 @@ export default function VideoUploadModule({ courses, setCourses, searchItems, se
             )}
           </div>
 
-          <div className="card" style={{ background: '#f8fafc' }}>
+          <div className="card" style={{ background: 'var(--bg-card)' }}>
             <h3 style={{ fontSize: '1rem', marginBottom: '0.75rem', display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
               <Sparkles size={16} style={{ color: 'var(--primary)' }} /> Published Video Courses ({courses.filter(c => c.type === 'Video').length})
             </h3>
             <div style={{ display: 'flex', flexDirection: 'column', gap: '0.5rem', maxHeight: '200px', overflowY: 'auto' }}>
               {courses.filter(c => c.type === 'Video').map(vc => (
-                <div key={vc.id} style={{ padding: '0.6rem 0.85rem', background: '#ffffff', border: '1px solid var(--border)', borderRadius: '8px', fontSize: '0.8rem', display: 'flex', justifyItems: 'center', justifyContent: 'space-between' }}>
+                <div key={vc.id} style={{ padding: '0.6rem 0.85rem', background: 'var(--bg-subcard)', color: 'var(--text-main)', border: '1px solid var(--border)', borderRadius: '8px', fontSize: '0.8rem', display: 'flex', justifyItems: 'center', justifyContent: 'space-between' }}>
                   <div>
-                    <strong style={{ display: 'block' }}>🎬 {vc.title}</strong>
+                    <strong style={{ display: 'block', color: 'var(--text-main)' }}>🎬 {vc.title}</strong>
                     <span style={{ fontSize: '0.7rem', color: 'var(--text-muted)' }}>{vc.category} • {vc.duration}</span>
                   </div>
                   <button className="btn btn-secondary" onClick={() => setVideoFileUrl(vc.videoUrl)} style={{ padding: '0.25rem 0.5rem', fontSize: '0.7rem' }}>
